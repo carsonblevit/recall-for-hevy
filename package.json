@@ -1,0 +1,29 @@
+{
+  "name": "recall-for-hevy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Search your whole Hevy workout history in a second. An independent companion app built on the Hevy API.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:demo": "vite build --mode demo --outDir dist-demo",
+    "test": "vitest run",
+    "preview": "wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "idb": "^8.0.4",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@preact/preset-vite": "^2.10.6",
+    "typescript": "^7.1.2",
+    "vite": "^7.3.8",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  }
+}

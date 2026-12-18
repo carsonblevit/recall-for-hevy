@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "recall-for-hevy",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/auth/*"]
+  },
+  "observability": { "enabled": true }
+  // Secrets (set with `npx wrangler secret put NAME`, never committed):
+  //   HEVY_CLIENT_ID, HEVY_CLIENT_SECRET, SESSION_SECRET
+  // Optional plain var: PUBLIC_URL, e.g. https://recall-for-hevy.<you>.workers.dev
+}

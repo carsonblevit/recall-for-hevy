@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local development with `npm run preview`. Never commit .dev.vars.
+HEVY_CLIENT_ID=
+HEVY_CLIENT_SECRET=
+# Any long random string, e.g. from: openssl rand -base64 32
+SESSION_SECRET=
+PUBLIC_URL=http://localhost:8787
