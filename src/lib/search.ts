@@ -296,7 +296,8 @@ export function search(index: SearchIndex, q: Query): SearchResult {
   const base = (t: string) => normalize(t.replace(/\(.*?\)/g, ''));
   const startsWith = typed ? matchedExercises.filter((e) => base(e.title).startsWith(typed)) : [];
   const named = typed
-    ? (matchedExercises.find((e) => base(e.title) === typed) ?? (startsWith.length === 1 ? startsWith[0] : undefined))
+    ? (matchedExercises.find((e) => base(e.title) === typed) ??
+      (startsWith.length === 1 || (startsWith.length > 1 && startsWith[0].count >= startsWith[1].count * 2) ? startsWith[0] : undefined))
     : undefined;
   if (named) {
     focus = summarizeExercise(index.rowsByTemplate.get(named.templateId) ?? []);
@@ -306,7 +307,7 @@ export function search(index: SearchIndex, q: Query): SearchResult {
     // a word that is the start of one exercise's name and is used far more than the rest
     const top = matchedExercises[0];
     const second = matchedExercises[1];
-    if (top.count >= second.count * 3) {
+    if (top.count >= second.count * 2) {
       focus = summarizeExercise(index.rowsByTemplate.get(top.templateId) ?? []);
     }
   }

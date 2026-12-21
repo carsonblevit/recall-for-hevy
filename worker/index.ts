@@ -116,8 +116,9 @@ function logout(request: Request): Response {
 
 async function me(request: Request, env: Env): Promise<Response> {
   const session = await readSession(request, env);
-  if (!session) return json({ error: 'not_connected' }, 401);
-  return json({ userId: session.uid, username: session.username, profilePic: session.pic });
+  // 200 either way, so a signed-out visit doesn't log an error in the browser console
+  if (!session) return json({ connected: false });
+  return json({ connected: true, userId: session.uid, username: session.username, profilePic: session.pic });
 }
 
 async function proxy(request: Request, url: URL, env: Env): Promise<Response> {

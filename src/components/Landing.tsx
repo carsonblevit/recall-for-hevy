@@ -8,7 +8,7 @@ const EXAMPLES = [
   ['ohp @9 last 3 months', 'hard overhead press sets lately'],
 ];
 
-export function Landing({ notice, onDemo }: { notice: string | null; onDemo: () => void }) {
+export function Landing({ notice, onDemo }: { notice: string | null; onDemo: (q?: string) => void }) {
   return (
     <div class="landing">
       <div class="landing-inner">
@@ -17,7 +17,7 @@ export function Landing({ notice, onDemo }: { notice: string | null; onDemo: () 
           <span>Recall</span>
           <small>for Hevy</small>
         </div>
-        <h1>Find any set you've ever logged.</h1>
+        <h1>Find any set you've ever&nbsp;logged.</h1>
         <p class="lede">
           Type what you remember, like <em>bench 225x5</em> or <em>"left knee"</em>, and see every matching set, your
           records and how the lift has moved, in under a second.
@@ -25,13 +25,19 @@ export function Landing({ notice, onDemo }: { notice: string | null; onDemo: () 
         {notice && <div class="banner warn">{notice}</div>}
         <div class="cta">
           {!__DEMO_ONLY__ && <a class="button primary" href="/auth/login">Connect with Hevy</a>}
-          <button class="button" onClick={onDemo}>Try it with sample data</button>
+          <button class="button" onClick={() => onDemo()}>Try it with sample data</button>
         </div>
+        <figure class="preview">
+          <img src="/preview.webp" width="1200" height="824" alt="Recall showing bench press records, a progress chart and rep records" loading="eager" decoding="async" />
+        </figure>
+        <h2 class="examples-title">Search the way you remember it</h2>
         <ul class="examples">
           {EXAMPLES.map(([q, d]) => (
             <li>
-              <code>{q}</code>
-              <span>{d}</span>
+              <button onClick={() => onDemo(q)} title="Try this search on sample data">
+                <code>{q}</code>
+                <span>{d}</span>
+              </button>
             </li>
           ))}
         </ul>

@@ -30,9 +30,13 @@ export function SearchBar(props: {
   const ref = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(-1);
+  // suggestions open only once someone types, not when a search arrives from a link or a tap
+  const [typing, setTyping] = useState(false);
   const [ph, setPh] = useState(0);
 
   useEffect(() => {
+    // focus the box on desktop; on phones that would throw the keyboard over the page
+    if (window.matchMedia?.('(pointer: fine)').matches) ref.current?.focus({ preventScroll: true });
     const t = setInterval(() => setPh((p) => (p + 1) % PLACEHOLDERS.length), 3500);
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
@@ -59,7 +63,7 @@ export function SearchBar(props: {
     // hide when the only suggestion is already exactly what's typed
     return list;
   }, [index, lastWords]);
-  const showSuggest = focused && suggestions.length > 0 && !query.exercise.length;
+  const showSuggest = focused && typing && suggestions.length > 0 && !query.exercise.length;
 
   const pickSuggestion = (title: string) => {
     // replace the free words with the exact exercise, keep every filter
@@ -70,12 +74,13 @@ export function SearchBar(props: {
     const quoted = `ex:${title.toLowerCase().replace(/\s+/g, '_')}`;
     setInput(`${quoted} ${next.trim()}`.trim() + ' ');
     setActive(-1);
+    setTyping(false);
     ref.current?.focus();
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
-      if (showSuggest) setFocused(false);
+      if (showSuggest) setTyping(false);
       else setInput('');
       return;
     }
@@ -113,15 +118,18 @@ export function SearchBar(props: {
           onInput={(e) => {
             setInput((e.target as HTMLInputElement).value);
             setActive(-1);
+            setTyping(true);
           }}
           onFocus={() => setFocused(true)}
-          onBlur={() => setTimeout(() => setFocused(false), 150)}
+          onBlur={() => setTimeout(() => {
+            setFocused(false);
+            setTyping(false);
+          }, 150)}
           onKeyDown={onKeyDown}
           placeholder={PLACEHOLDERS[ph]}
           spellcheck={false}
           autocomplete="off"
           aria-label="Search your workout history"
-          autofocus
         />
         {input ? (
           <button class="clear" onClick={() => { setInput(''); ref.current?.focus(); }} aria-label="Clear">×</button>

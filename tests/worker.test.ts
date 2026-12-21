@@ -52,7 +52,7 @@ describe('worker', () => {
     expect(session).not.toContain('AT1');
 
     const me = await worker.fetch(new Request(`${base}/api/me`, { headers: { Cookie: `recall_session=${session}` } }), env);
-    expect(await me.json()).toEqual({ userId: 'u1', username: 'jane', profilePic: null });
+    expect(await me.json()).toEqual({ connected: true, userId: 'u1', username: 'jane', profilePic: null });
 
     const api = vi.fn(async (url: string, init?: RequestInit) => {
       expect(url).toBe('https://api.hevyapp.com/v1/workouts?page=2&pageSize=10');
@@ -102,6 +102,6 @@ describe('worker', () => {
 
   it('ignores a tampered session cookie', async () => {
     const res = await worker.fetch(new Request(`${base}/api/me`, { headers: { Cookie: 'recall_session=v1.AAAA.BBBB' } }), env);
-    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ connected: false });
   });
 });

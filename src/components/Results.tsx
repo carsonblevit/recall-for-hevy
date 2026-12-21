@@ -42,7 +42,15 @@ export function Results(props: {
 
   return (
     <div class="results">
-      {result.focus && <FocusCard s={result.focus} unit={unit} openWorkout={props.openWorkout} />}
+      {result.focus && (
+        <FocusCard
+          s={result.focus}
+          unit={unit}
+          openWorkout={props.openWorkout}
+          others={result.matchedExercises.filter((e) => e.templateId !== result.focus!.templateId).slice(0, 4)}
+          pickExercise={(title) => props.setInput(`ex:${title.toLowerCase().replace(/\s+/g, '_')}`)}
+        />
+      )}
 
       <div class="results-bar">
         <p>

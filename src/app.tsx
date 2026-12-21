@@ -7,7 +7,7 @@ import { parseQuery } from './lib/query';
 import { buildIndex, search, type SearchIndex } from './lib/search';
 import { sync, type SyncProgress } from './lib/sync';
 import type { HevyExerciseTemplate, HevyWorkout, Profile, Unit } from './lib/types';
-import { defaultUnit } from './lib/units';
+import { defaultUnit, detectUnit } from './lib/units';
 import { fmtAgo } from './lib/format';
 import { Landing } from './components/Landing';
 import { SearchBar } from './components/SearchBar';
@@ -54,6 +54,11 @@ export function App() {
   const rebuild = useCallback((workouts: HevyWorkout[], templates: HevyExerciseTemplate[]) => {
     const rows = buildRows(workouts, new Map(templates.map((t) => [t.id, t])));
     setIndex(buildIndex(rows));
+    // until someone picks a unit themselves, show weights in the unit they log in
+    if (!safeGet('recall.unit')) {
+      const guess = detectUnit(rows.slice(-600).map((r) => r.weightKg ?? 0));
+      if (guess) setUnitState(guess);
+    }
   }, []);
 
   const loadLocal = useCallback(async () => {
@@ -178,7 +183,15 @@ export function App() {
   }
 
   if (mode === 'landing') {
-    return <Landing notice={notice} onDemo={startDemo} />;
+    return (
+      <Landing
+        notice={notice}
+        onDemo={(q) => {
+          startDemo();
+          if (q) setInput(q);
+        }}
+      />
+    );
   }
 
   const firstSync = !index && progress;
@@ -199,7 +212,13 @@ export function App() {
           <button class="ghost icon" title="How to search" onClick={() => setShowHelp(true)}>?</button>
           <div class="account">
             <button class="avatar" onClick={() => setMenuOpen(!menuOpen)} aria-label="Account">
-              {profile?.profilePic ? <img src={profile.profilePic} alt="" /> : <span>{(profile?.username ?? 'D')[0].toUpperCase()}</span>}
+              {mode === 'demo' ? (
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.8" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M2.8 13.6c.9-2.4 2.9-3.6 5.2-3.6s4.3 1.2 5.2 3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+              ) : profile?.profilePic ? (
+                <img src={profile.profilePic} alt="" referrerpolicy="no-referrer" />
+              ) : (
+                <span>{(profile?.username ?? '?')[0].toUpperCase()}</span>
+              )}
             </button>
             {menuOpen && (
               <div class="menu" onMouseLeave={() => setMenuOpen(false)}>

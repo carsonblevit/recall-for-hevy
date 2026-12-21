@@ -44,6 +44,13 @@ export const PR_LABEL: Record<string, string> = {
   volume: 'Best set volume',
 };
 
+export const PR_SHORT: Record<string, string> = {
+  weight: 'Heaviest',
+  e1rm: 'Est. 1RM',
+  reps: 'Most reps',
+  volume: 'Volume',
+};
+
 export function titleCase(s: string): string {
   return s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }

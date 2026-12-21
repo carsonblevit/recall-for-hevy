@@ -101,3 +101,17 @@ describe('search on demo data', () => {
     expect(r.ms).toBeLessThan(50);
   });
 });
+
+import { detectUnit } from '../src/lib/units';
+describe('detectUnit', () => {
+  it('spots someone who logs in kilograms', () => {
+    expect(detectUnit([80, 85, 90, 95, 80, 60, 62.5, 100, 40, 22.5, 80, 85])).toBe('kg');
+  });
+  it('spots someone who logs in pounds', () => {
+    const lbs = [225, 185, 135, 45, 50, 315, 205, 155, 95, 25, 30, 40];
+    expect(detectUnit(lbs.map((l) => l * 0.45359237))).toBe('lb');
+  });
+  it('stays out of it with too little to go on', () => {
+    expect(detectUnit([80, 100])).toBeNull();
+  });
+});

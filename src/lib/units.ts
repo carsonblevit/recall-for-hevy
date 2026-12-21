@@ -46,5 +46,27 @@ export function defaultUnit(): Unit {
 /** Estimates are shown to the nearest whole unit. */
 export function fmtEstimate(kg: number | null | undefined, unit: Unit): string {
   if (!kg) return '';
-  return `${Math.round(fromKg(kg, unit))} ${unit}`;
+  return `${Math.round(fromKg(kg, unit)).toLocaleString()} ${unit}`;
+}
+
+/**
+ * Guesses which unit someone logs in. Hevy stores kilograms, so a lifter who logs in pounds
+ * leaves weights like 79.38 kg that are round only in pounds, and the other way round.
+ * Returns null when there is too little to go on.
+ */
+export function detectUnit(weightsKg: number[]): Unit | null {
+  let kg = 0;
+  let lb = 0;
+  for (const w of weightsKg) {
+    if (!w || w <= 0) continue;
+    const roundKg = Math.abs(w * 2 - Math.round(w * 2)) < 0.01;
+    const lbs = w / LB;
+    const roundLb = Math.abs(lbs * 2 - Math.round(lbs * 2)) < 0.02;
+    if (roundKg && !roundLb) kg++;
+    else if (roundLb && !roundKg) lb++;
+  }
+  if (kg + lb < 10) return null;
+  if (kg >= lb * 2) return 'kg';
+  if (lb >= kg * 2) return 'lb';
+  return null;
 }

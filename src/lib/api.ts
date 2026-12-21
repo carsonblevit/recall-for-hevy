@@ -35,7 +35,9 @@ export const api = {
     const res = await fetch('/api/me', { credentials: 'same-origin' });
     if (res.status === 401) return null;
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return (await res.json()) as Profile;
+    const body = (await res.json()) as Profile & { connected?: boolean };
+    if (body.connected === false) return null;
+    return { userId: body.userId, username: body.username, profilePic: body.profilePic };
   },
   async logout(): Promise<void> {
     await fetch('/auth/logout', { method: 'POST', credentials: 'same-origin' });

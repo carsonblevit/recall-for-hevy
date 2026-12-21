@@ -48,14 +48,18 @@ export function WorkoutModal(props: { workoutId: string; index: SearchIndex; uni
     <div class="modal-backdrop" onClick={onClose}>
       <div class="modal" role="dialog" aria-modal="true" aria-label={w.title} onClick={(e) => e.stopPropagation()}>
         <button class="close" onClick={onClose} aria-label="Close">×</button>
-        <p class="muted">{fmtDate(w.date, { weekday: true, year: true })}</p>
+        <header class="modal-head">
+          <h2>{w.title || 'Workout'}</h2>
+          <p class="muted">{fmtDate(w.date, { weekday: true, year: true })}</p>
+        </header>
         <div class="stats small">
           <div><strong>{sets}</strong><small>working sets</small></div>
           {volume > 0 && <div><strong>{fmtEstimate(volume, unit)}</strong><small>volume</small></div>}
           {duration > 0 && !volume && <div><strong>{fmtDuration(duration)}</strong><small>time</small></div>}
           <div><strong>{prs}</strong><small>record{prs === 1 ? '' : 's'}</small></div>
         </div>
-        <WorkoutCard w={w} unit={unit} terms={[]} onOpen={() => undefined} showAll />
+        <WorkoutCard w={w} unit={unit} terms={[]} onOpen={() => undefined} showAll bare />
+        <h3 class="modal-sub">See the full history of</h3>
         <div class="modal-actions">
           {w.exercises.map((e) => (
             <button
@@ -65,7 +69,7 @@ export function WorkoutModal(props: { workoutId: string; index: SearchIndex; uni
                 onClose();
               }}
             >
-              All {e.title} history
+              {e.title}
             </button>
           ))}
         </div>
