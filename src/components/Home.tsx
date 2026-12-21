@@ -7,6 +7,8 @@ import { WorkoutCard } from './WorkoutCard';
 const shortName = (title: string) => title.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+-\s+.*$/, '').trim().toLowerCase();
 
 /** Example searches built from the lifts this person actually does, so every tap shows something. */
+const bucket = (n: number) => Math.round(Math.log(Math.max(1, n)) / Math.log(1.25));
+
 function rankExercises(index: SearchIndex) {
   return index.exercises
     .map((e) => {
@@ -16,7 +18,8 @@ function rankExercises(index: SearchIndex) {
       const reps = rows.some((r) => r.reps);
       return { ...e, sessions, maxKg, reps };
     })
-    .sort((a, b) => b.sessions - a.sessions || b.sets - a.sets);
+    // group exercises done about as often, then lead with the heavier lifts within each group
+    .sort((a, b) => bucket(b.sessions) - bucket(a.sessions) || b.maxKg - a.maxKg || b.sets - a.sets);
 }
 
 function personalExamples(ranked: ReturnType<typeof rankExercises>, index: SearchIndex): string[] {

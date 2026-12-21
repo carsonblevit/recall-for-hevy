@@ -349,3 +349,4 @@ mark { background: rgba(255, 198, 92, 0.3); color: inherit; border-radius: 3px; 
   .cta { flex-direction: column; align-items: stretch; max-width: 340px; margin-left: auto; margin-right: auto; }
   .lede { font-size: 1.05rem; }
 }
+.pr { font-size: 0.66rem; font-weight: 800; color: #1b1300; background: var(--gold); border-radius: 5px; padding: 1px 5px; letter-spacing: 0.04em; vertical-align: 1px; }

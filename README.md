@@ -8,6 +8,10 @@ Built for the Hevy Labs 2026 competition (Utility category). Recall is an indepe
 
 ![Exercise records](docs/1-exercise-records.png)
 
+![Searching notes](docs/2-notes-search.png)
+
+![Every matching set](docs/4-sets-table.png)
+
 ## What it does
 
 - **One search box that understands lifting.** Exercise names (with shortcuts like `ohp`, `rdl`, `db`), muscles,
